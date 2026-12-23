@@ -18,7 +18,7 @@ def test_env_variables():
 
     required_vars = {
         "SUPABASE_URL": os.getenv("SUPABASE_URL"),
-        "SUPABASE_SERVICE_KEY": os.getenv("SUPABASE_SERVICE_KEY"),
+        "SUPABASE_SERVICE_ROLE_KEY": os.getenv("SUPABASE_SERVICE_ROLE_KEY"),
         "GEMINI_API_KEY": os.getenv("GEMINI_API_KEY")
     }
 
@@ -46,7 +46,7 @@ def test_supabase_connection():
         from supabase import create_client
 
         url = os.getenv("SUPABASE_URL")
-        key = os.getenv("SUPABASE_SERVICE_KEY")
+        key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 
         client = create_client(url, key)
 

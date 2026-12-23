@@ -17,10 +17,10 @@ def main():
 
     # Supabase 연결
     url = os.getenv("SUPABASE_URL")
-    key = os.getenv("SUPABASE_SERVICE_KEY")
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 
     if not url or not key:
-        print("❌ .env 파일에 SUPABASE_URL 또는 SUPABASE_SERVICE_KEY가 없습니다.")
+        print("❌ .env 파일에 SUPABASE_URL 또는 SUPABASE_SERVICE_ROLE_KEY가 없습니다.")
         return
 
     client = create_client(url, key)

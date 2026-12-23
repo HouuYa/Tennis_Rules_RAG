@@ -7,10 +7,10 @@ from tqdm import tqdm
 
 load_dotenv()
 url = os.getenv("SUPABASE_URL")
-key = os.getenv("SUPABASE_SERVICE_KEY")
+key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 
 if not url or not key:
-    raise ValueError("SUPABASE_URL or SUPABASE_SERVICE_KEY not found in environment")
+    raise ValueError("SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not found in environment")
 
 supabase = create_client(url, key)
 
