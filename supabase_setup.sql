@@ -11,7 +11,7 @@
 -- 💡 팁:
 -- - 처음 설정 시: 전체 실행
 -- - 테이블 초기화 필요 시: 아래 DROP TABLE 주석 해제
--- - RLS 정책이 필요 없으면: 5번 섹션 주석 처리
+-- - 6번 섹션(RLS)은 생략하지 마세요: anon key가 공개되어 있어 누구나 데이터를 수정할 수 있게 됩니다
 -- ====================================
 
 -- ====================================
@@ -146,35 +146,24 @@ $$;
 -- ====================================
 -- 6. RLS (Row Level Security) 정책
 -- ====================================
--- 💡 RLS를 사용하면 보안이 강화되지만, 간단한 프로젝트에서는 생략 가능
--- 필요 없으면 이 섹션 전체를 주석 처리하세요.
+-- ⚠️ 필수: anon key는 웹 페이지에 공개되므로 RLS가 없으면 누구나 데이터를 수정/삭제할 수 있습니다.
 
 ALTER TABLE tennis_rules ENABLE ROW LEVEL SECURITY;
 
 -- 모든 사용자가 읽기 가능 (익명 포함)
+DROP POLICY IF EXISTS "Public read access" ON tennis_rules;
 CREATE POLICY "Public read access"
 ON tennis_rules
 FOR SELECT
 USING (true);
 
--- Service Role만 쓰기 가능 (ETL 스크립트용)
-CREATE POLICY "Service role write access"
-ON tennis_rules
-FOR INSERT
-WITH CHECK (true);
-
--- 업데이트 정책 (필요시 활성화)
--- CREATE POLICY "Service role update access"
--- ON tennis_rules
--- FOR UPDATE
--- USING (true)
--- WITH CHECK (true);
-
--- 삭제 정책 (필요시 활성화)
--- CREATE POLICY "Service role delete access"
--- ON tennis_rules
--- FOR DELETE
--- USING (true);
+-- 쓰기(INSERT/UPDATE/DELETE) 정책은 만들지 않습니다.
+-- Service Role은 RLS를 우회하므로 ETL 스크립트와 Edge Function에는 정책이 필요 없습니다.
+-- ⚠️ TO 절 없이 USING (true) / WITH CHECK (true) 정책을 만들면 익명 사용자에게도 쓰기가 열립니다.
+-- 이전 버전의 스크립트로 만들어진 쓰기 정책을 제거합니다.
+DROP POLICY IF EXISTS "Service role write access" ON tennis_rules;
+DROP POLICY IF EXISTS "Service role update access" ON tennis_rules;
+DROP POLICY IF EXISTS "Service role delete access" ON tennis_rules;
 
 -- ====================================
 -- 7. 테이블 및 함수 설명 (메타데이터)

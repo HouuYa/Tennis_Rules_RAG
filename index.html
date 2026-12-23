@@ -293,6 +293,7 @@
             font-size: 11px;
             max-height: 100px;
             overflow-y: auto;
+            white-space: pre-line;
         }
 
         /* Input Area */
@@ -459,6 +460,10 @@
         </div>
     </div>
 
+    <!-- LLM 답변 HTML 정화용. 버전을 바꾸면 integrity 해시도 함께 갱신해야 합니다. -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js"
+        integrity="sha384-Zde7GXYEqivtf6MDEdlJYlSvFw8HvMuFNe97MxA/ZaALvsMNSB/+vUheqcIZyTlL"
+        crossorigin="anonymous"></script>
     <script>
         const EDGE_FUNCTION_URL = 'https://ctzcgrwjsrvoxjycwtya.supabase.co/functions/v1/tennis-rag-query';
 
@@ -578,7 +583,23 @@
             if (e.key === 'Enter') sendQuestion();
         });
 
-        function addMessage(text, isUser, sources = null) {
+        // 답변에 필요한 서식 태그만 허용 (속성은 모두 제거)
+        const SANITIZE_CONFIG = {
+            ALLOWED_TAGS: ['p', 'br', 'hr', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'u', 'sup', 'sub', 'small',
+                'h1', 'h2', 'h3', 'h4', 'blockquote', 'code', 'pre', 'table', 'thead', 'tbody', 'tr', 'th', 'td'],
+            ALLOWED_ATTR: []
+        };
+
+        // LLM 답변 HTML 렌더링. DOMPurify를 쓸 수 없으면 HTML 대신 텍스트로만 표시
+        function renderBotHtml(el, html) {
+            if (window.DOMPurify && DOMPurify.isSupported) {
+                el.innerHTML = DOMPurify.sanitize(html, SANITIZE_CONFIG);
+            } else {
+                el.textContent = html;
+            }
+        }
+
+        function addMessage(text, isUser, sources = null, isPlainText = false) {
             const chatArea = document.getElementById('chatArea');
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
@@ -590,10 +611,10 @@
             const bubble = document.createElement('div');
             bubble.className = 'bubble';
 
-            if (isUser) {
+            if (isUser || isPlainText) {
                 bubble.textContent = text;
             } else {
-                bubble.innerHTML = text;
+                renderBotHtml(bubble, text);
 
                 if (sources && sources.length > 0) {
                     const dropdown = document.createElement('div');
@@ -609,13 +630,22 @@
                     sources.forEach((s, i) => {
                         const card = document.createElement('div');
                         card.className = 'source-card';
-                        card.innerHTML = `
-                            <div class="source-card-header">
-                                <span>[${i + 1}] ${s.rule_id}</span>
-                                <small>${(s.similarity * 100).toFixed(1)}%</small>
-                            </div>
-                            <div class="source-card-body">${s.content}</div>
-                        `;
+
+                        const cardHeader = document.createElement('div');
+                        cardHeader.className = 'source-card-header';
+                        const ruleId = document.createElement('span');
+                        ruleId.textContent = `[${i + 1}] ${s.rule_id}`;
+                        const similarity = document.createElement('small');
+                        similarity.textContent = `${(s.similarity * 100).toFixed(1)}%`;
+                        cardHeader.appendChild(ruleId);
+                        cardHeader.appendChild(similarity);
+
+                        const cardBody = document.createElement('div');
+                        cardBody.className = 'source-card-body';
+                        cardBody.textContent = s.content;
+
+                        card.appendChild(cardHeader);
+                        card.appendChild(cardBody);
                         content.appendChild(card);
                     });
 
@@ -688,7 +718,7 @@
 
             } catch (error) {
                 if (document.getElementById('temp-loading')) document.getElementById('temp-loading').remove();
-                addMessage(`❌ 오류가 발생했습니다: ${error.message}`, false);
+                addMessage(`❌ 오류가 발생했습니다: ${error.message}`, false, null, true);
                 console.error('Error:', error);
             } finally {
                 sendBtn.disabled = false;

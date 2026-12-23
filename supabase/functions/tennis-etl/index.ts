@@ -20,16 +20,6 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    // const authAdminKey = Deno.env.get("AUTH_ADMIN_KEY"); // Future improvement: Use environment variable
-    // For now, using a simple check against the Service Role Key or a dedicated secret is recommended.
-    // However, since the client (admin.html) sends the Service Role Key as 'apikey' (based on previous setup guide instructions which were risky but functional for this "admin" context),
-    // we should ideally transition to a separate admin key.
-
-    // To fix the immediate "No Authentication" vulnerability reported:
-    // We will require the 'x-admin-key' header to match the Service Role Key (as the admin is the only one who should have it).
-    // Note: Sharing Service Role Key with client is BAD practice.
-    // Better practice: User Auth (Supabase Auth) -> Check if user is admin.
-    // Current "Quick Fix" for existing architecture: Check for a specific secret header.
 
     if (!supabaseUrl || !supabaseServiceKey) {
       console.error("Missing environment variables: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
@@ -37,17 +27,17 @@ serve(async (req) => {
     }
 
     // AUTH CHECK
-    // In a real production app, use Supabase Auth (getUser).
-    // Here, we enforce that the request MUST have the Service Role Key in the Authorization (or custom) header to prove it is an admin operation.
-    // Since admin.html uses Anon Key by default, we need to update admin.html to prompt for an Admin Key (Service Role Key) or a specific password.
-
+    // 요청 본문의 adminKey가 ADMIN_PASSWORD 시크릿 또는 Service Role Key와 일치해야 합니다.
+    // 설정되지 않은(빈) 시크릿은 비교 대상에서 제외하여 인증 우회를 막습니다.
+    // Better practice: User Auth (Supabase Auth) -> Check if user is admin.
     const adminPassword = Deno.env.get("ADMIN_PASSWORD");
     const reqJson = await req.json();
     const { action, fileName, adminKey } = reqJson; // Expect adminKey in body
 
-    if (adminKey !== supabaseServiceKey && adminKey !== adminPassword) {
+    const validKeys = [supabaseServiceKey, adminPassword].filter(Boolean);
+    if (typeof adminKey !== "string" || !adminKey || !validKeys.includes(adminKey)) {
       console.error("[tennis-etl] Unauthorized access attempt.");
-      return new Response(JSON.stringify({ error: "Unauthorized: Invalid Admin Key or Password" }), {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
