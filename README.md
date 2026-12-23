@@ -87,6 +87,47 @@ python -m http.server 8000
 
 ---
 
+## 🔄 흐름 다이어그램
+
+![흐름 다이어그램](docs/flow.svg)
+
+---
+
+## 🧰 ETL 옵션과 보조 스크립트
+
+`.env.example`을 `.env`로 복사해 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`를 채운 뒤 실행합니다.
+
+```bash
+pip install -r requirements.txt
+python test_connection.py                  # 연결 확인
+DRY_RUN=1 python etl_tennis_supabase.py    # DB에 쓰지 않고 실행 (Gemini 임베딩은 호출됨)
+```
+
+| 옵션 | 동작 |
+|------|------|
+| `DRY_RUN=1` | DB 쓰기 건너뜀 |
+| `SKIP_REMOTE=1` | 원격 PDF 다운로드 건너뜀 |
+| `USE_LOCAL_EMBEDDING=1` | Gemini 대신 로컬 임베딩 사용 |
+| `SKIP_EMBEDDING=1` | 임베딩 단계 건너뜀 |
+
+- `scripts/setup-supabase.sh`: `supabase_setup.sql` 적용 (psql 또는 안내)
+- `scripts/setup-edge-secrets.sh`: `GEMINI_API_KEY`를 Supabase Secrets에 등록
+
+---
+
+## 🧪 테스트
+
+`tennis_rag/`는 chunking·임베딩·저장 로직을 분리해 테스트하는 패키지입니다. 현재 `etl_tennis_supabase.py`는 이 패키지를 사용하지 않습니다.
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+pytest -m "not integration" --cov=tennis_rag --cov-fail-under=80
+```
+
+통합 테스트(`tests/integration`)는 실제 Supabase와 Gemini를 호출합니다. 개발 안내는 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요.
+
+---
+
 ## 🤝 관련 프로젝트 (Related Projects)
 
 - **[Tennis Mate](https://github.com/HouuYa/tennis-mate)**: 본 RAG 시스템을 활용하는 상위 메인 프로젝트 (종합 테니스 경기 관리 앱)

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360">
+  <style>
+    .box { fill: #fff; stroke: #333; stroke-width: 1.2; rx: 6px; }
+    .title { font: 14px; font-weight: bold; fill: #111 }
+    .small { font: 12px; fill: #333 }
+    .arrow { stroke: #333; stroke-width: 1.2; marker-end: url(#arrow); fill: none }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333" />
+    </marker>
+  </defs>
+
+  <!-- Left column -->
+  <rect x="20" y="30" width="160" height="60" class="box" />
+  <text x="100" y="58" text-anchor="middle" class="title">PDF 규칙집</text>
+
+  <rect x="20" y="120" width="160" height="60" class="box" />
+  <text x="100" y="148" text-anchor="middle" class="small">ETL: 추출 · Chunking · 임베딩</text>
+
+  <rect x="20" y="210" width="160" height="60" class="box" />
+  <text x="100" y="238" text-anchor="middle" class="small">임베딩 (768d)</text>
+
+  <!-- Middle column -->
+  <rect x="300" y="120" width="200" height="60" class="box" />
+  <text x="400" y="148" text-anchor="middle" class="title">Supabase (pgvector)</text>
+
+  <!-- Right column -->
+  <rect x="560" y="60" width="200" height="60" class="box" />
+  <text x="660" y="88" text-anchor="middle" class="title">Web UI</text>
+  <text x="660" y="108" text-anchor="middle" class="small">질문 입력</text>
+
+  <rect x="560" y="160" width="200" height="60" class="box" />
+  <text x="660" y="188" text-anchor="middle" class="title">Edge Function</text>
+  <text x="660" y="208" text-anchor="middle" class="small">검색 · Gemini 생성</text>
+
+  <!-- Arrows -->
+  <path d="M180 210 L300 150" class="arrow"/>
+  <path d="M500 150 L560 150" class="arrow"/>
+  <path d="M560 120 L500 150" class="arrow"/>
+  <path d="M650 120 L650 160" class="arrow"/>
+  <path d="M650 220 L650 200" class="arrow"/>
+
+  <!-- Labels -->
+  <text x="240" y="190" class="small">저장</text>
+  <text x="680" y="140" class="small">질문 → 임베딩 → 검색</text>
+
+</svg>
