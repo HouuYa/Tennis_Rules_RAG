@@ -4,459 +4,132 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ITF 테니스 규칙 AI 전문가 | Tennis Rules RAG</title>
-    <!-- Google Fonts -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Noto+Sans+KR:wght@300;400;700&display=swap"
-        rel="stylesheet">
+    <title>테니스 규칙 질문</title>
+    <meta name="description" content="국제테니스연맹(ITF) 규칙집에서 찾아 답하는 테니스 규칙 질문 서비스">
+    <meta name="theme-color" content="#FBFAF7">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500..700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" href="/style.css">
     <style>
-        :root {
-            --primary: #764ba2;
-            --primary-light: #667eea;
-            --accent: #d4e157;
-            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --glass-bg: rgba(255, 255, 255, 0.95);
-            --text-main: #2d3436;
-            --text-dim: #636e72;
-            --bot-bubble: #ffffff;
-            --user-bubble: #667eea;
-            --shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+
+        .settings { background: var(--surface); border-bottom: 1px solid var(--line); }
+        .settings .wrap { padding-top: 20px; padding-bottom: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .settings .wide { grid-column: 1 / -1; }
+        .settings .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+
+        .chat-area { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
+        .chat-area .wrap { padding-top: 40px; padding-bottom: 32px; }
+
+        .intro h1 { font-size: clamp(28px, 6vw, 38px); }
+        .intro > p { margin-top: 12px; color: var(--ink-soft); }
+        .examples { margin-top: 28px; border-top: 1px solid var(--line); }
+        .examples button {
+            width: 100%; min-height: 56px; padding: 14px 4px; text-align: left; font-weight: 500;
+            border-bottom: 1px solid var(--line); transition: color .15s, background-color .15s;
         }
+        .examples button:hover { color: var(--court); background: var(--court-tint); }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Outfit', 'Noto Sans KR', sans-serif;
-            background: var(--bg-gradient);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 15px;
-            color: var(--text-main);
-        }
-
-        .container {
-            background: var(--glass-bg);
-            border-radius: 24px;
-            box-shadow: var(--shadow);
-            max-width: 900px;
-            width: 100%;
-            height: 92vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            position: relative;
-        }
-
-        /* Header Styling */
-        .header {
-            padding: 20px 25px;
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 10;
-        }
-
-        .header-title h1 {
-            font-size: 20px;
-            font-weight: 600;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .header-title p {
-            font-size: 12px;
-            color: var(--text-dim);
-        }
-
-        .nav-actions {
-            display: flex;
-            gap: 15px;
-            align-items: center;
-        }
-
-        .admin-link {
-            text-decoration: none;
-            font-size: 20px;
-            transition: transform 0.2s;
-        }
-
-        .admin-link:hover {
-            transform: rotate(45deg);
-        }
-
-        /* Config Section */
-        .config-overlay {
-            padding: 15px 25px;
-            background: #f8f9fa;
-            border-bottom: 1px solid #eee;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .input-wrapper {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .input-wrapper label {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-dim);
-            text-transform: uppercase;
-        }
-
-        .config-overlay input,
-        .config-overlay select {
-            padding: 10px 12px;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            font-size: 13px;
-            font-family: inherit;
-        }
-
-        .config-overlay input:focus,
-        .config-overlay select:focus {
-            outline: none;
-            border-color: var(--primary-light);
-        }
-
-        /* Chat Area */
-        .chat-area {
-            flex: 1;
-            overflow-y: auto;
-            padding: 25px;
-            background: #fdfdfd;
-            scroll-behavior: smooth;
-        }
-
-        .message {
-            margin-bottom: 25px;
-            display: flex;
-            gap: 12px;
-            animation: fadeIn 0.4s ease-out;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .message.user {
-            flex-direction: row-reverse;
-        }
-
-        .avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-        }
-
-        .message.user .avatar {
-            background: var(--primary-light);
-            color: white;
-        }
-
-        .message.bot .avatar {
-            background: var(--primary);
-            color: white;
-        }
-
-        .bubble {
-            max-width: 80%;
-            padding: 15px 20px;
-            border-radius: 18px;
-            font-size: 15px;
-            line-height: 1.6;
-            position: relative;
-        }
-
+        .message + .message { margin-top: 24px; }
+        .message.user { display: flex; justify-content: flex-end; }
         .message.user .bubble {
-            background: var(--user-bubble);
-            color: white;
-            border-bottom-right-radius: 4px;
+            max-width: 85%; padding: 12px 16px; background: var(--court-tint);
+            border-radius: 18px 18px 4px 18px; white-space: pre-wrap;
         }
+        .message.bot .bubble { font-size: 16px; line-height: 1.75; }
+        .message.bot .bubble.is-error { color: var(--danger); }
 
-        .message.bot .bubble {
-            background: var(--bot-bubble);
-            color: var(--text-main);
-            border-bottom-left-radius: 4px;
-            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
-            border: 1px solid #f0f0f0;
+        .bubble > * + * { margin-top: 12px; }
+        .bubble ul, .bubble ol { padding-left: 22px; }
+        .bubble li + li { margin-top: 6px; }
+        .bubble h1, .bubble h2, .bubble h3, .bubble h4 { margin-top: 20px; font-family: var(--body); font-size: 17px; font-weight: 700; }
+        .bubble sup { color: var(--court); font-weight: 700; }
+        .bubble hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+        .bubble small { color: var(--ink-mute); font-size: 14px; }
+        .bubble table { display: block; overflow-x: auto; border-collapse: collapse; }
+        .bubble th, .bubble td { padding: 6px 10px; border: 1px solid var(--line); text-align: left; }
+        .bubble pre { overflow-x: auto; }
+
+        .sources-toggle { min-height: 44px; font-size: 14px; font-weight: 700; color: var(--court); }
+        .sources-toggle:hover { text-decoration: underline; }
+        .source-card { padding: 12px 14px; background: var(--sunken); border-radius: 12px; font-size: 14px; }
+        .source-card + .source-card { margin-top: 8px; }
+        .source-card-header { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; }
+        .source-card-body { margin-top: 4px; max-height: 140px; overflow-y: auto; white-space: pre-line; color: var(--ink-soft); }
+
+        .loading { color: var(--ink-mute); animation: pulse 1.6s ease-in-out infinite; }
+        @keyframes pulse { 50% { opacity: .45; } }
+
+        .composer { padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); }
+        .composer form {
+            display: flex; gap: 8px; padding: 6px; background: var(--surface);
+            border: 1px solid var(--line-strong); border-radius: 18px;
         }
+        .composer form:focus-within { border-color: var(--court); outline: 1px solid var(--court); }
+        .composer input { flex: 1; min-width: 0; padding: 0 12px; font-size: 16px; background: none; border: 0; outline: 0; }
+        .composer input::placeholder { color: var(--ink-mute); }
+        .send-btn { width: 48px; padding: 0; flex-shrink: 0; }
 
-        /* Bot Content Formatting (HTML) */
-        .bubble p {
-            margin-bottom: 12px;
-        }
-
-        .bubble ul,
-        .bubble ol {
-            margin-bottom: 12px;
-            padding-left: 20px;
-        }
-
-        .bubble li {
-            margin-bottom: 6px;
-        }
-
-        .bubble strong {
-            color: var(--primary);
-        }
-
-        .bubble sup {
-            color: var(--primary-light);
-            font-weight: bold;
-            margin-left: 2px;
-        }
-
-        .bubble hr {
-            border: 0;
-            border-top: 1px solid #eee;
-            margin: 15px 0;
-        }
-
-        .bubble h3 {
-            font-size: 16px;
-            margin-bottom: 10px;
-            color: var(--primary);
-        }
-
-        /* Sources Styling */
-        .sources-dropdown {
-            margin-top: 15px;
-            font-size: 12px;
-        }
-
-        .sources-toggle {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            color: var(--primary);
-            cursor: pointer;
-            font-weight: 600;
-            padding: 5px 0;
-            user-select: none;
-        }
-
-        .sources-content {
-            margin-top: 10px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 12px;
-            display: none;
-        }
-
-        .source-card {
-            background: white;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            border-left: 3px solid var(--accent);
-        }
-
-        .source-card-header {
-            font-weight: 600;
-            color: var(--text-main);
-            margin-bottom: 4px;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .source-card-body {
-            color: var(--text-dim);
-            font-size: 11px;
-            max-height: 100px;
-            overflow-y: auto;
-            white-space: pre-line;
-        }
-
-        /* Input Area */
-        .input-area {
-            padding: 20px 25px;
-            background: white;
-            border-top: 1px solid #eee;
-        }
-
-        .input-group {
-            display: flex;
-            gap: 12px;
-            background: #f8f9fa;
-            padding: 8px;
-            border-radius: 100px;
-            border: 1px solid #eee;
-            transition: border-color 0.3s, box-shadow 0.3s;
-        }
-
-        .input-group:focus-within {
-            border-color: var(--primary-light);
-            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.1);
-        }
-
-        .input-group input {
-            flex: 1;
-            background: transparent;
-            border: none;
-            padding: 12px 20px;
-            font-size: 15px;
-            font-family: inherit;
-        }
-
-        .input-group input:focus {
-            outline: none;
-        }
-
-        .send-btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: transform 0.2s, background 0.2s;
-        }
-
-        .send-btn:hover:not(:disabled) {
-            background: var(--primary-light);
-            transform: scale(1.05);
-        }
-
-        .send-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        /* Loading Dots */
-        .loading-dots {
-            display: flex;
-            gap: 4px;
-            padding: 10px 0;
-        }
-
-        .dot {
-            width: 6px;
-            height: 6px;
-            background: var(--primary-light);
-            border-radius: 50%;
-            animation: bounce 1.4s infinite ease-in-out both;
-        }
-
-        .dot:nth-child(1) {
-            animation-delay: -0.32s;
-        }
-
-        .dot:nth-child(2) {
-            animation-delay: -0.16s;
-        }
-
-        @keyframes bounce {
-
-            0%,
-            80%,
-            100% {
-                transform: scale(0);
-            }
-
-            40% {
-                transform: scale(1);
-            }
-        }
-
-        @media (max-width: 600px) {
-            .container {
-                height: 100vh;
-                border-radius: 0;
-            }
-
-            .bubble {
-                max-width: 90%;
-            }
-
-            .config-overlay {
-                grid-template-columns: 1fr;
-            }
+        @media (max-width: 560px) {
+            .settings .wrap { grid-template-columns: 1fr; }
+            .chat-area .wrap { padding-top: 28px; }
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <header class="header">
-            <div class="header-title">
-                <h1>🎾 ITF RuleExpert</h1>
-                <p>테니스 규칙 RAG 시스템 (Beta)</p>
-            </div>
-            <div class="nav-actions">
-                <a href="/admin" class="admin-link" title="관리자 설정">⚙️</a>
-            </div>
-        </header>
+    <header class="topbar">
+        <div class="wrap">
+            <a class="wordmark" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#DDE76B"/><path d="M5 3.6c4 4.6 4 12.2 0 16.8M19 3.6c-4 4.6-4 12.2 0 16.8" fill="none" stroke="#1F6B4F" stroke-width="1.8"/></svg>테니스 규칙 질문</a>
+            <button type="button" class="btn-quiet" id="settingsBtn" aria-expanded="false" aria-controls="settings">AI 설정</button>
+        </div>
+    </header>
 
-        <section class="config-overlay">
-            <div class="input-wrapper">
-                <label for="geminiApiKey">Gemini API Key</label>
-                <input type="password" id="geminiApiKey" placeholder="API 키를 입력하세요">
-            </div>
-            <div class="input-wrapper">
-                <label for="geminiModel">Selected Model</label>
+    <section class="settings" id="settings" aria-label="AI 설정" hidden>
+        <div class="wrap">
+            <p class="wide" id="settingsMsg" role="status">답변을 만들려면 Gemini API 키가 필요합니다. 처음 한 번만 넣으면 됩니다.</p>
+            <label class="field">
+                <span>Gemini API 키</span>
+                <input type="password" id="geminiApiKey" autocomplete="off">
+            </label>
+            <label class="field">
+                <span>모델</span>
                 <select id="geminiModel">
-                    <option value="gemini-2.0-flash">Gemini 2.0 Flash (Fastest)</option>
-                    <option value="gemini-1.5-flash" selected>Gemini 1.5 Flash (Balanced)</option>
-                    <option value="gemini-1.5-pro">Gemini 1.5 Pro (Powerful)</option>
+                    <option value="">키를 넣으면 목록이 나옵니다</option>
                 </select>
+            </label>
+            <p class="hint wide">키는 이 브라우저에 저장되고, 질문할 때 답변 서버로 전달됩니다. <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">무료로 키 만들기</a></p>
+            <div class="wide row">
+                <button type="button" class="btn" id="settingsDone">설정 닫기</button>
+                <a href="/admin" class="btn-quiet">관리자</a>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <div class="chat-area" id="chatArea">
-            <!-- Messages will be injected here -->
-            <div class="message bot">
-                <div class="avatar">🤖</div>
-                <div class="bubble">
-                    <p>반갑습니다! 저는 <strong>ITF(국제테니스연맹)</strong> 규칙 전문가입니다. 궁금하신 테니스 규칙을 물어봐 주세요.</p>
-                    <p><small>예: "매치 타이브레이크는 어떻게 진행되나요?", "렛 상황에 대해 설명해줘"</small></p>
+    <main class="chat-area" id="chatScroll">
+        <div class="wrap" id="chatArea" aria-live="polite">
+            <div class="intro" id="intro">
+                <h1>테니스 규칙,<br>무엇이 궁금하세요?</h1>
+                <p>국제테니스연맹(ITF) 규칙집에서 찾아 근거와 함께 답합니다.</p>
+                <div class="examples" id="examples">
+                    <button type="button">서브할 때 발이 선을 밟으면 어떻게 되나요?</button>
+                    <button type="button">매치 타이브레이크는 어떻게 진행하나요?</button>
+                    <button type="button">공이 네트를 맞고 들어가면 어떻게 하나요?</button>
+                    <button type="button">복식에서 리턴 순서를 바꿀 수 있나요?</button>
                 </div>
             </div>
         </div>
+    </main>
 
-        <div class="input-area">
-            <div class="input-group">
-                <input type="text" id="questionInput" placeholder="테니스 규칙에 대해 질문하세요..." autocomplete="off">
-                <button onclick="sendQuestion()" id="sendBtn" class="send-btn">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="22" y1="2" x2="11" y2="13"></line>
-                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                    </svg>
+    <div class="composer">
+        <div class="wrap">
+            <form id="questionForm">
+                <input type="text" id="questionInput" placeholder="규칙을 물어보세요" aria-label="질문" autocomplete="off">
+                <button type="submit" id="sendBtn" class="btn send-btn" aria-label="질문 보내기">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                 </button>
-            </div>
+            </form>
         </div>
     </div>
 
@@ -482,8 +155,22 @@
                 fetchModels(savedKey); // Try to fetch models if key exists
             }
 
-            // Focus input
-            document.getElementById('questionInput').focus();
+            if (savedKey) document.getElementById('questionInput').focus();
+        });
+
+        // AI 설정 창: 키가 없을 때 질문하면 자동으로 열립니다
+        function toggleSettings(open, message) {
+            document.getElementById('settings').hidden = !open;
+            document.getElementById('settingsBtn').setAttribute('aria-expanded', String(open));
+            if (message) document.getElementById('settingsMsg').textContent = message;
+            document.getElementById(open ? 'geminiApiKey' : 'questionInput').focus();
+        }
+        document.getElementById('settingsBtn').addEventListener('click', () => toggleSettings(document.getElementById('settings').hidden));
+        document.getElementById('settingsDone').addEventListener('click', () => toggleSettings(false));
+        document.getElementById('examples').addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON') return;
+            document.getElementById('questionInput').value = e.target.textContent;
+            sendQuestion();
         });
 
         // API key input handling
@@ -508,9 +195,9 @@
 
                 // Filter and Categorize
                 const categories = {
-                    'Flash (Fast & Cost-Efficient)': [],
-                    'Pro (Advanced & Powerful)': [],
-                    'Experimental / Others': []
+                    'Flash (빠름)': [],
+                    'Pro (깊이 있는 답변)': [],
+                    '기타': []
                 };
 
                 models.forEach(m => {
@@ -526,9 +213,9 @@
                     const label = `${m.displayName || id}${depr ? ` [종료: ${depr.date}]` : ''}`;
                     const modelObj = { id, label, isDeprecated: !!depr };
 
-                    if (id.includes('flash')) categories['Flash (Fast & Cost-Efficient)'].push(modelObj);
-                    else if (id.includes('pro')) categories['Pro (Advanced & Powerful)'].push(modelObj);
-                    else categories['Experimental / Others'].push(modelObj);
+                    if (id.includes('flash')) categories['Flash (빠름)'].push(modelObj);
+                    else if (id.includes('pro')) categories['Pro (깊이 있는 답변)'].push(modelObj);
+                    else categories['기타'].push(modelObj);
                 });
 
                 // Re-render Select
@@ -567,10 +254,12 @@
                 }
 
                 localStorage.setItem('gemini_model', modelSelect.value);
+                document.getElementById('settingsMsg').textContent = '키를 확인했습니다. 모델을 고르고 질문하세요.';
 
             } catch (error) {
                 console.error('Fetch Models Error:', error);
-                modelSelect.innerHTML = '<option value="">API 키를 확인해주세요</option>';
+                modelSelect.innerHTML = '<option value="">API 키를 확인해 주세요</option>';
+                toggleSettings(true, 'API 키로 모델 목록을 불러오지 못했습니다. 키와 인터넷 연결을 확인해 주세요.');
             }
         }
 
@@ -578,9 +267,9 @@
             localStorage.setItem('gemini_model', e.target.value);
         });
 
-        // Enter key handling
-        document.getElementById('questionInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') sendQuestion();
+        document.getElementById('questionForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!document.getElementById('sendBtn').disabled) sendQuestion();
         });
 
         // 답변에 필요한 서식 태그만 허용 (속성은 모두 제거)
@@ -599,18 +288,20 @@
             }
         }
 
+        function scrollToEnd() {
+            const scroller = document.getElementById('chatScroll');
+            scroller.scrollTop = scroller.scrollHeight;
+        }
+
         function addMessage(text, isUser, sources = null, isPlainText = false) {
             const chatArea = document.getElementById('chatArea');
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
 
-            const avatar = document.createElement('div');
-            avatar.className = 'avatar';
-            avatar.textContent = isUser ? '👤' : '🤖';
-
             const bubble = document.createElement('div');
             bubble.className = 'bubble';
 
+            if (isPlainText) bubble.classList.add('is-error');
             if (isUser || isPlainText) {
                 bubble.textContent = text;
             } else {
@@ -620,12 +311,15 @@
                     const dropdown = document.createElement('div');
                     dropdown.className = 'sources-dropdown';
 
-                    const toggle = document.createElement('div');
+                    const toggle = document.createElement('button');
+                    toggle.type = 'button';
                     toggle.className = 'sources-toggle';
-                    toggle.innerHTML = '<span>📚</span> <strong>참고 문헌 보기</strong> (' + sources.length + ')';
+                    toggle.textContent = `근거 규칙 ${sources.length}개 보기`;
+                    toggle.setAttribute('aria-expanded', 'false');
 
                     const content = document.createElement('div');
                     content.className = 'sources-content';
+                    content.hidden = true;
 
                     sources.forEach((s, i) => {
                         const card = document.createElement('div');
@@ -650,8 +344,9 @@
                     });
 
                     toggle.onclick = () => {
-                        const isOpen = content.style.display === 'block';
-                        content.style.display = isOpen ? 'none' : 'block';
+                        content.hidden = !content.hidden;
+                        toggle.setAttribute('aria-expanded', String(!content.hidden));
+                        toggle.textContent = `근거 규칙 ${sources.length}개 ${content.hidden ? '보기' : '접기'}`;
                     };
 
                     dropdown.appendChild(toggle);
@@ -660,10 +355,9 @@
                 }
             }
 
-            messageDiv.appendChild(avatar);
             messageDiv.appendChild(bubble);
             chatArea.appendChild(messageDiv);
-            chatArea.scrollTop = chatArea.scrollHeight;
+            scrollToEnd();
         }
 
         async function sendQuestion() {
@@ -672,9 +366,12 @@
             const geminiModel = document.getElementById('geminiModel').value;
             const question = questionInput.value.trim();
 
-            if (!geminiApiKey) { alert('Gemini API Key를 입력해주세요.'); return; }
-            if (!geminiModel) { alert('모델을 선택하거나 목록이 불러와질 때까지 기다려주세요.'); return; }
             if (!question) return;
+            if (!geminiApiKey) { toggleSettings(true, '답변을 만들려면 Gemini API 키가 필요합니다. 키를 넣은 뒤 질문을 다시 보내세요.'); return; }
+            if (!geminiModel) { toggleSettings(true, '모델 목록을 불러오는 중이거나 고른 모델이 없습니다. 모델을 고른 뒤 다시 보내세요.'); return; }
+            document.getElementById('intro').hidden = true;
+            document.getElementById('settings').hidden = true;
+            document.getElementById('settingsBtn').setAttribute('aria-expanded', 'false');
 
             // UI Update
             addMessage(question, true);
@@ -686,12 +383,9 @@
             const loadingMsg = document.createElement('div');
             loadingMsg.className = 'message bot';
             loadingMsg.id = 'temp-loading';
-            loadingMsg.innerHTML = `
-                <div class="avatar">🤖</div>
-                <div class="bubble"><div class="loading-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
-            `;
+            loadingMsg.innerHTML = '<div class="bubble loading">규칙집에서 찾는 중</div>';
             document.getElementById('chatArea').appendChild(loadingMsg);
-            document.getElementById('chatArea').scrollTop = document.getElementById('chatArea').scrollHeight;
+            scrollToEnd();
 
             try {
                 const response = await fetch(EDGE_FUNCTION_URL, {
@@ -718,7 +412,7 @@
 
             } catch (error) {
                 if (document.getElementById('temp-loading')) document.getElementById('temp-loading').remove();
-                addMessage(`❌ 오류가 발생했습니다: ${error.message}`, false, null, true);
+                addMessage(`답변을 받지 못했습니다. ${error.message}`, false, null, true);
                 console.error('Error:', error);
             } finally {
                 sendBtn.disabled = false;
