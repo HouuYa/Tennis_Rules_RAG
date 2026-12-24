@@ -1,8 +1,9 @@
 import requests
 import json
 import os
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 
+load_dotenv(find_dotenv(".env.local"), override=True)  # .env.local이 시스템 환경 변수와 .env보다 우선
 load_dotenv()
 
 key = os.getenv("GEMINI_API_KEY")

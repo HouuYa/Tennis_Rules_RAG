@@ -6,8 +6,9 @@ ETL 실행 전 Supabase 및 Gemini API 연결을 테스트합니다.
 
 import os
 import sys
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 
+load_dotenv(find_dotenv(".env.local"), override=True)  # .env.local이 시스템 환경 변수와 .env보다 우선
 load_dotenv()
 
 def test_env_variables():

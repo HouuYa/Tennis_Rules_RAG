@@ -95,7 +95,7 @@ python -m http.server 8000
 
 ## 🧰 ETL 옵션과 보조 스크립트
 
-`.env.example`을 `.env`로 복사해 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`를 채운 뒤 실행합니다.
+`.env.local.example`을 `.env.local`로 복사해 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`를 채운 뒤 실행합니다.
 
 ```bash
 pip install -r requirements.txt

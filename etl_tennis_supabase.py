@@ -5,12 +5,13 @@ import requests
 import pdfplumber
 from typing import List, Dict, Any
 from pathlib import Path
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 from tqdm import tqdm
 import numpy as np
 # note: supabase / google generative imports are done lazily in __init__
 
 # 로깅 및 환경 설정
+load_dotenv(find_dotenv(".env.local"), override=True)  # .env.local이 시스템 환경 변수와 .env보다 우선
 load_dotenv()
 import logging
 
@@ -35,7 +36,7 @@ class TennisSupabaseETL:
         # embedding 호출을 건너뛰는 테스트 모드이면 외부 키/클라이언트 초기화를 생략
         if not self.skip_embedding:
             if not all([self.supabase_url, self.supabase_key, self.gemini_key]):
-                raise ValueError("❌ .env 파일에 필수 키(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GEMINI_API_KEY)가 누락되었습니다.")
+                raise ValueError("❌ .env.local 파일에 필수 키(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GEMINI_API_KEY)가 누락되었습니다.")
 
             # Supabase 클라이언트 및 Gemini 구성은 실제 embedding/insert가 필요할 때만 수행
             try:
