@@ -39,14 +39,14 @@ pip install -q -r requirements.txt
 echo "✅ 패키지 설치 완료"
 echo ""
 
-# 5. .env 파일 확인
+# 5. .env.local 파일 확인
 echo "5. 환경 변수 확인..."
-if [ ! -f ".env" ]; then
-    echo "❌ .env 파일이 없습니다."
-    echo "   .env 파일을 생성하고 API 키를 입력하세요."
+if [ ! -f ".env.local" ] && [ ! -f ".env" ]; then
+    echo "❌ .env.local 파일이 없습니다."
+    echo "   .env.local.example을 .env.local로 복사하고 API 키를 입력하세요."
     exit 1
 fi
-echo "✅ .env 파일 존재"
+echo "✅ 환경 변수 파일 존재"
 echo ""
 
 # 6. 연결 테스트

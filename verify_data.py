@@ -5,9 +5,10 @@ ETL 실행 후 Supabase에 저장된 데이터를 검증합니다.
 """
 
 import os
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 from supabase import create_client
 
+load_dotenv(find_dotenv(".env.local"), override=True)  # .env.local이 시스템 환경 변수와 .env보다 우선
 load_dotenv()
 
 def main():
@@ -20,7 +21,7 @@ def main():
     key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 
     if not url or not key:
-        print("❌ .env 파일에 SUPABASE_URL 또는 SUPABASE_SERVICE_ROLE_KEY가 없습니다.")
+        print("❌ .env.local 파일에 SUPABASE_URL 또는 SUPABASE_SERVICE_ROLE_KEY가 없습니다.")
         return
 
     client = create_client(url, key)

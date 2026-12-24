@@ -1,10 +1,11 @@
 import os
 import re
 import json
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 from supabase import create_client, Client
 from tqdm import tqdm
 
+load_dotenv(find_dotenv(".env.local"), override=True)  # .env.local이 시스템 환경 변수와 .env보다 우선
 load_dotenv()
 url = os.getenv("SUPABASE_URL")
 key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")

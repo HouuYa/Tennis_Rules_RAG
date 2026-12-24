@@ -21,8 +21,8 @@ source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 3. 환경 변수 설정 (`.env`)
-프로젝트 루트에 `.env` 파일을 생성하고 다음 내용을 입력합니다.
+### 3. 환경 변수 설정 (`.env.local`)
+`.env.local.example`을 `.env.local`로 복사하고 다음 내용을 입력합니다.
 ```env
 SUPABASE_URL="자신의_supabase_url"
 SUPABASE_SERVICE_ROLE_KEY="자신의_service_role_key"
@@ -30,7 +30,7 @@ GEMINI_API_KEY="자신의_gemini_api_key"
 ADMIN_PASSWORD="어드민_대시보드_비밀번호"   # tennis-etl Edge Function 인증에 사용
 ```
 
-⚠️ **주의**: `.env` 파일은 절대 Git에 커밋하지 마세요!
+⚠️ **주의**: `.env.local` 파일은 절대 Git에 커밋하지 마세요!
 
 ### 3. 선택적 옵션 (Advanced)
 
@@ -132,7 +132,7 @@ npx netlify deploy --dir . --prod
 A: `tennis_rules` 테이블에 데이터가 있는지 확인하고, `match_threshold` 값을 조절해 보세요.
 
 **Q: API Key 오류가 발생합니다.**
-A: `.env` 파일의 키가 유효한지, 그리고 브라우저 UI에서 입력한 키가 정확한지 확인하세요.
+A: `.env.local` 파일의 키가 유효한지, 그리고 브라우저 UI에서 입력한 키가 정확한지 확인하세요.
 
 ---
 
