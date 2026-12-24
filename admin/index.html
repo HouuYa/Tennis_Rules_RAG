@@ -165,52 +165,71 @@
             <div class="icon-shield">🛡️</div>
         </div>
         <h1>Admin Login</h1>
-        <p class="subtitle">Enter credentials to manage data</p>
-
-        <div class="form-group">
-            <label for="adminId">ID</label>
-            <input type="text" id="adminId" placeholder="ID 입력">
-        </div>
+        <p class="subtitle">Enter password to manage data</p>
 
         <div class="form-group">
             <label for="adminPw">PASSWORD</label>
             <input type="password" id="adminPw" placeholder="PASSWORD 입력">
         </div>
 
-        <div id="errorMsg" class="error-msg">Invalid credentials</div>
+        <div id="errorMsg" class="error-msg"></div>
 
-        <button class="login-btn" onclick="handleLogin()">Login</button>
+        <button id="loginBtn" class="login-btn" onclick="handleLogin()">Login</button>
 
-        <p class="hint">Netlify 환경변수에 ADMIN_ID, ADMIN_PASSWORD 설정 필요</p>
+        <p class="hint">Supabase Edge Function 시크릿에 ADMIN_PASSWORD 설정 필요</p>
     </div>
 
     <script>
-        // Netlify Functions를 사용하지 않고 우선 클라이언트 사이드에서 환경변수를 전달받는 방식은 보안상 어렵습니다.
-        // 하지만 요청하신 스크린샷의 형태를 유지하면서 동작하게 하기 위해,
-        // 서버에서 index.html을 서빙할 때 환경변수를 주입하거나, 별도의 Auth Function을 두는것이 맞지만,
-        // 현재는 Static HTML 구조이므로 세션 스토리지에 저장하고 index.html에서 체크하는 방식으로 구현하겠습니다.
+        // 비밀번호는 서버(tennis-etl Edge Function)가 ADMIN_PASSWORD 시크릿과 비교해 검증합니다.
+        // 로그인 시 list_sources를 호출해 확인하고, 통과한 경우에만 세션 스토리지에 저장합니다.
+        const ADMIN_API_URL = 'https://ctzcgrwjsrvoxjycwtya.supabase.co/functions/v1/tennis-etl';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0emNncndqc3J2b3hqeWN3dHlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxMDAzNjAsImV4cCI6MjA4MjY3NjM2MH0.Ni2obAqCCy1ARBy2BxG8sz1Pcbh4exIZS726VsLwOS8';
+
+        function showError(msg) {
+            const errorMsg = document.getElementById('errorMsg');
+            errorMsg.textContent = msg;
+            errorMsg.style.display = "block";
+        }
 
         async function handleLogin() {
-            const id = document.getElementById('adminId').value;
             const pw = document.getElementById('adminPw').value;
-            const errorMsg = document.getElementById('errorMsg');
+            const loginBtn = document.getElementById('loginBtn');
 
-            if (!id || !pw) {
-                errorMsg.textContent = "ID와 PASSWORD를 입력해주세요.";
-                errorMsg.style.display = "block";
+            if (!pw) {
+                showError("PASSWORD를 입력해주세요.");
                 return;
             }
 
-            // 보안을 위해 이 부분은 실제로는 Netlify Function 등을 통해 서버측 검증을 해야 함.
-            // 하지만 유저가 요청한 "Netlify 환경변수 설정"과의 연동을 보여주기 위해
-            // 여기서는 로직을 index.html로 넘기고, index.html에서 API 호출 시 검증하는 흐름을 제안합니다.
+            loginBtn.disabled = true;
+            try {
+                const response = await fetch(ADMIN_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                        'apikey': SUPABASE_ANON_KEY
+                    },
+                    body: JSON.stringify({ action: 'list_sources', adminKey: pw })
+                });
 
-            // 임시로 세션 스토리지에 저장
-            sessionStorage.setItem('admin_id', id);
-            sessionStorage.setItem('admin_pw', pw);
+                if (response.status === 401) {
+                    showError("인증에 실패했습니다. 비밀번호를 확인해주세요.");
+                    return;
+                }
+                if (!response.ok) {
+                    showError(`서버 오류로 로그인할 수 없습니다. (${response.status})`);
+                    return;
+                }
 
-            // 대시보드로 이동
-            window.location.href = 'dashboard.html';
+                sessionStorage.setItem('admin_pw', pw);
+
+                // 대시보드로 이동
+                window.location.href = 'dashboard.html';
+            } catch (err) {
+                showError("서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.");
+            } finally {
+                loginBtn.disabled = false;
+            }
         }
 
         // Enter 키 지원

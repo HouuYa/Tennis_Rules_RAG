@@ -192,8 +192,8 @@
 
     <script>
         (function () {
-            // 간단한 세션 체크
-            if (sessionStorage.getItem('admin_id') !== 'admin' || sessionStorage.getItem('admin_pw') !== 'tennis1234') {
+            // 비밀번호 입력 여부만 확인 (실제 검증은 서버의 tennis-etl 함수가 수행)
+            if (!sessionStorage.getItem('admin_pw')) {
                 alert("인증이 필요합니다.");
                 window.location.href = 'index.html';
                 return;
@@ -213,6 +213,14 @@
                 return null;
             }
 
+            // 서버가 인증을 거부하면 저장된 값을 지우고 로그인 페이지로 이동
+            function handleUnauthorized() {
+                sessionStorage.removeItem('admin_id');
+                sessionStorage.removeItem('admin_pw');
+                alert("인증에 실패했습니다. 비밀번호를 확인하고 다시 로그인해주세요.");
+                window.location.href = 'index.html';
+            }
+
             async function fetchSources() {
                 const adminKey = getAdminKey();
                 if (!adminKey) return;
@@ -228,6 +236,12 @@
                         },
                         body: JSON.stringify({ action: 'list_sources', adminKey })
                     });
+
+                    if (response.status === 401) {
+                        handleUnauthorized();
+                        return;
+                    }
+
                     const result = await response.json();
 
                     if (!response.ok) throw new Error(result.error || "목록 가져오기 실패");
@@ -282,6 +296,12 @@
                         },
                         body: JSON.stringify({ action: 'delete_source', fileName, adminKey })
                     });
+
+                    if (response.status === 401) {
+                        handleUnauthorized();
+                        return;
+                    }
+
                     const result = await response.json();
 
                     if (!response.ok) throw new Error(result.error || "삭제 실패");
