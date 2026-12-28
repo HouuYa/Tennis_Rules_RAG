@@ -4,198 +4,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>테니스 규칙 관리자 (Admin)</title>
+    <title>규칙 자료 관리 - 테니스 규칙 질문</title>
+    <meta name="theme-color" content="#FBFAF7">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500..700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" href="/style.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
-            background: #f0f2f5;
-            padding: 40px 20px;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-        }
-
-        .header {
-            padding: 24px;
-            background: #2c3e50;
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .header a {
-            color: #ecf0f1;
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        .content {
-            padding: 24px;
-        }
-
-        h2 {
-            margin-bottom: 20px;
-            color: #333;
-            font-size: 20px;
-        }
-
-        .section {
-            margin-bottom: 32px;
-            padding: 20px;
-            border: 1px solid #e0e0e0;
-            border-radius: 8px;
-        }
-
-        .source-list {
-            list-style: none;
-            margin-top: 10px;
-        }
-
-        .source-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .source-item:last-child {
-            border-bottom: none;
-        }
-
-        .source-info {
-            font-size: 14px;
-            color: #555;
-        }
-
-        .delete-btn {
-            background: #ff4757;
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-        }
-
-        .delete-btn:hover {
-            background: #e84118;
-        }
-
-        .upload-section {
-            background: #f8f9fa;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-
-        .btn-primary {
-            background: #3498db;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .btn-primary:hover {
-            background: #2980b9;
-        }
-
-        .btn-primary:disabled {
-            background: #bdc3c7;
-            cursor: not-allowed;
-        }
-
-        #statusBox {
-            margin-top: 20px;
-            padding: 15px;
-            background: #333;
-            color: #2ecc71;
-            font-family: monospace;
-            border-radius: 6px;
-            min-height: 100px;
-            overflow-y: auto;
-            max-height: 300px;
-            white-space: pre-wrap;
-        }
+        main.wrap { padding-top: 40px; padding-bottom: 56px; }
+        h1 { font-size: 28px; }
+        .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .source-list { list-style: none; margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+        .source-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; min-height: 64px; }
+        .source-item + .source-item { border-top: 1px solid var(--line); }
+        .source-info { min-width: 0; overflow-wrap: anywhere; }
+        .delete-btn { min-height: 44px; padding: 0 14px; border-radius: 10px; font-size: 14px; flex-shrink: 0; color: var(--ink-mute); }
+        .delete-btn:hover { background: #FBECEA; color: var(--danger); }
+        h2 { margin-top: 40px; font-size: 20px; }
+        .hint { margin-top: 8px; }
+        .hint code { padding: 2px 6px; background: var(--sunken); border-radius: 6px; }
+        #statusBox { margin-top: 12px; padding: 14px 16px; min-height: 80px; max-height: 260px; overflow-y: auto; background: var(--sunken); border-radius: 12px; font-size: 14px; color: var(--ink-soft); white-space: pre-wrap; }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🎾 Admin Dashboard</h1>
-            <a href="/">메인으로 돌아가기 →</a>
+    <header class="topbar">
+        <div class="wrap">
+            <a class="wordmark" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#DDE76B"/><path d="M5 3.6c4 4.6 4 12.2 0 16.8M19 3.6c-4 4.6-4 12.2 0 16.8" fill="none" stroke="#1F6B4F" stroke-width="1.8"/></svg>테니스 규칙 질문</a>
         </div>
+    </header>
 
-        <div class="content">
-            <div class="section">
-                <h2>📦 데이터 소스 관리</h2>
-                <button onclick="fetchSources()" class="btn-primary" style="padding: 6px 12px; margin-bottom: 10px;">목록
-                    새로고침</button>
-                <ul id="sourceList" class="source-list">
-                    <!-- Loaded via JS -->
-                </ul>
-            </div>
-
-            <div class="section upload-section">
-                <h2>📤 새 규칙 데이터 업로드 (Beta)</h2>
-                <div class="form-group">
-                    <label>Admin Secret Key (관리자 비밀번호 또는 Service Role Key)</label>
-                    <input type="password" id="adminSecretKey" placeholder="기본적으로 로그인 비밀번호가 사용됩니다">
-                </div>
-                <div class="form-group">
-                    <label>Gemini API Key (업로드 시 필요)</label>
-                    <input type="password" id="adminApiKey" placeholder="API Key">
-                </div>
-                <div class="form-group">
-                    <label>PDF 파일 (현재는 이미 추출된 텍스트 기반 업로드 지원)</label>
-                    <p style="font-size: 12px; color: #666; margin-bottom: 10px;">⚠️ 전체 ETL 프로세스를 브라우저에서 실행하려면 복잡한 로직이
-                        필요합니다. 현재는 미리 정의된 SQL 파일을 통해 업로드하거나 Supabase RPC를 호출하도록 권장됩니다.</p>
-                </div>
-                <button id="uploadBtn" onclick="startUpload()" class="btn-primary">데이터 업로드 시작</button>
-
-                <div id="statusBox">진행 상태가 여기에 표시됩니다...</div>
-            </div>
+    <main class="wrap">
+        <div class="title-row">
+            <h1>규칙 자료 관리</h1>
+            <button onclick="fetchSources()" class="btn-quiet">새로고침</button>
         </div>
-    </div>
+        <ul id="sourceList" class="source-list"></ul>
+
+        <h2>새 자료 올리기</h2>
+        <p class="hint">새 규칙집은 이 화면이 아니라 PC에서 <code>etl_tennis_supabase.py</code>를 실행해 올립니다.</p>
+
+        <h2>작업 기록</h2>
+        <div id="statusBox" role="log"></div>
+    </main>
 
     <script>
         (function () {
             // 비밀번호 입력 여부만 확인 (실제 검증은 서버의 tennis-etl 함수가 수행)
             if (!sessionStorage.getItem('admin_pw')) {
                 alert("인증이 필요합니다.");
-                window.location.href = 'index.html';
+                window.location.href = '/admin/';
                 return;
             }
 
@@ -203,13 +61,10 @@
             const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0emNncndqc3J2b3hqeWN3dHlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxMDAzNjAsImV4cCI6MjA4MjY3NjM2MH0.Ni2obAqCCy1ARBy2BxG8sz1Pcbh4exIZS726VsLwOS8';
 
             function getAdminKey() {
-                const manualKey = document.getElementById('adminSecretKey').value;
-                if (manualKey) return manualKey;
-
                 const sessionPw = sessionStorage.getItem('admin_pw');
                 if (sessionPw) return sessionPw;
 
-                alert("관리자 비밀키 또는 비밀번호가 필요합니다.");
+                alert("로그인이 필요합니다.");
                 return null;
             }
 
@@ -218,7 +73,7 @@
                 sessionStorage.removeItem('admin_id');
                 sessionStorage.removeItem('admin_pw');
                 alert("인증에 실패했습니다. 비밀번호를 확인하고 다시 로그인해주세요.");
-                window.location.href = 'index.html';
+                window.location.href = '/admin/';
             }
 
             async function fetchSources() {
@@ -315,16 +170,9 @@
 
             function logStatus(msg) {
                 const box = document.getElementById('statusBox');
-                box.innerText += `\n[${new Date().toLocaleTimeString()}] ${msg}`;
+                box.textContent += `${box.textContent ? '\n' : ''}${new Date().toLocaleTimeString('ko-KR')}  ${msg}`;
                 box.scrollTop = box.scrollHeight;
             }
-
-            window.startUpload = function () {
-                logStatus("업로드 프로세스 기능을 준비 중입니다...");
-                logStatus("1. PDF 텍스트 추출 (Gemini API 호출)");
-                logStatus("2. 청크 분할 및 임베딩 생성");
-                logStatus("3. Supabase Batch Insert");
-            };
 
             // 초기 로드
             window.onload = fetchSources;

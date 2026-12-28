@@ -1,0 +1,77 @@
+/* Shared by the chat page and the admin pages. Same palette and type as Tennis Mate. */
+:root {
+    --paper: #FBFAF7;
+    --surface: #FFFFFF;
+    --sunken: #F3F1EB;
+    --line: #E5E1D8;
+    --line-strong: #CDC7BA;
+    --ink: #24221E;
+    --ink-soft: #555148;
+    --ink-mute: #6B665B;
+    --court: #1F6B4F;
+    --court-deep: #174F3B;
+    --court-tint: #E8F1EC;
+    --ball: #DDE76B;
+    --danger: #B3261E;
+    --display: 'Hahmlet', 'Apple SD Gothic Neo', 'Malgun Gothic', serif;
+    --body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: var(--body);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--court); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.wrap { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+.wordmark {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+    font-family: var(--display); font-weight: 600; font-size: 18px;
+    color: var(--ink); text-decoration: none; white-space: nowrap;
+}
+.wordmark svg { width: 20px; height: 20px; }
+
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar .wrap { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 0 20px; border-radius: 12px; font-weight: 700;
+    background: var(--court); color: #fff; transition: background-color .15s;
+}
+.btn:hover:not(:disabled) { background: var(--court-deep); }
+.btn-quiet {
+    min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px;
+    color: var(--ink-soft); display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap;
+}
+.btn-quiet:hover { background: var(--sunken); color: var(--ink); }
+
+.field { display: block; }
+.field > span { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; }
+.field input, .field select {
+    width: 100%; height: 48px; padding: 0 14px; font-size: 16px;
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px;
+}
+.field input:focus, .field select:focus { outline: 2px solid var(--court); outline-offset: -1px; }
+
+.error { color: var(--danger); font-size: 14px; }
+.hint { color: var(--ink-mute); font-size: 14px; }
+.hint a { color: var(--court); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

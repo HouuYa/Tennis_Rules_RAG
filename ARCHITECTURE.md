@@ -5,6 +5,7 @@
 ```
 /
 ├── index.html              # Main Chat Interface (Entry Point)
+├── style.css               # Shared palette, type and controls (chat + admin)
 ├── admin/
 │   ├── index.html          # Admin Login Page
 │   └── dashboard.html      # Admin Dashboard (Data Management)
