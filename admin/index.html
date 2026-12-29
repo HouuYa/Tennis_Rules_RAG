@@ -45,7 +45,7 @@
         // 비밀번호는 서버(tennis-etl Edge Function)가 ADMIN_PASSWORD 시크릿과 비교해 검증합니다.
         // 로그인 시 list_sources를 호출해 확인하고, 통과한 경우에만 세션 스토리지에 저장합니다.
         const ADMIN_API_URL = 'https://ctzcgrwjsrvoxjycwtya.supabase.co/functions/v1/tennis-etl';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0emNncndqc3J2b3hqeWN3dHlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxMDAzNjAsImV4cCI6MjA4MjY3NjM2MH0.Ni2obAqCCy1ARBy2BxG8sz1Pcbh4exIZS726VsLwOS8';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_regTyvkQiW-_qT_r3U97Fw_j8pVaeO6';
 
         function showError(msg) {
             const errorMsg = document.getElementById('errorMsg');
@@ -68,8 +68,7 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'apikey': SUPABASE_ANON_KEY
+                        'apikey': SUPABASE_PUBLISHABLE_KEY
                     },
                     body: JSON.stringify({ action: 'list_sources', adminKey: pw })
                 });

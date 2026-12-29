@@ -140,12 +140,10 @@
     <script>
         const EDGE_FUNCTION_URL = 'https://ctzcgrwjsrvoxjycwtya.supabase.co/functions/v1/tennis-rag-query';
 
-        // Latest Deprecation Info (as of 2026-02-18)
-        const DEPRECATION_INFO = {
-            'gemini-1.5-flash-001': { date: '2025-05-29', status: 'deprecated' },
-            'gemini-1.5-pro-001': { date: '2025-05-29', status: 'deprecated' },
-            'gemini-1.0-pro': { date: '2025-02-15', status: 'deprecated' }
-        };
+        // Google이 늘 최신 버전으로 연결해 주는 이름
+        const DEFAULT_MODEL = 'gemini-flash-lite-latest';
+        // 종료됐지만 Google 목록에는 아직 나오는 모델
+        const RETIRED_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
 
         // Load saved config
         document.addEventListener('DOMContentLoaded', () => {
@@ -187,71 +185,25 @@
             try {
                 modelSelect.innerHTML = '<option value="">모델 목록 불러오는 중...</option>';
 
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+                // pageSize가 없으면 앞의 50개만 와서 최신 모델이 빠진다
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key=${encodeURIComponent(apiKey)}`);
                 if (!response.ok) throw new Error('API 키가 유효하지 않거나 모델 목록을 가져올 수 없습니다.');
 
-                const data = await response.json();
-                const models = data.models || [];
+                // 질문에 답할 수 있는 모델만 남긴다. 그림, 음성용 모델은 추론을 못 하거나 짧은 글만 읽는다
+                const models = ((await response.json()).models || [])
+                    .map(m => ({ ...m, id: m.name.replace('models/', '') }))
+                    .filter(m => m.id.startsWith('gemini-') && !m.id.includes('preview') && !RETIRED_MODELS.includes(m.id)
+                        && m.supportedGenerationMethods?.includes('generateContent') && m.thinking && m.inputTokenLimit >= 1_000_000);
+                const rank = m => m.id === DEFAULT_MODEL ? 0 : m.id.endsWith('-latest') ? 1 : 2;
+                models.sort((a, b) => rank(a) - rank(b) || b.id.localeCompare(a.id, 'en', { numeric: true }));
 
-                // Filter and Categorize
-                const categories = {
-                    'Flash (빠름)': [],
-                    'Pro (깊이 있는 답변)': [],
-                    '기타': []
-                };
-
-                models.forEach(m => {
-                    const id = m.name.replace('models/', '');
-                    const lowerId = id.toLowerCase();
-
-                    // Filter: Generation only, exclude preview, exclude gemma
-                    if (!m.supportedGenerationMethods.includes('generateContent')) return;
-                    if (lowerId.includes('preview')) return;
-                    if (lowerId.includes('gemma')) return;
-
-                    const depr = DEPRECATION_INFO[id];
-                    const label = `${m.displayName || id}${depr ? ` [종료: ${depr.date}]` : ''}`;
-                    const modelObj = { id, label, isDeprecated: !!depr };
-
-                    if (id.includes('flash')) categories['Flash (빠름)'].push(modelObj);
-                    else if (id.includes('pro')) categories['Pro (깊이 있는 답변)'].push(modelObj);
-                    else categories['기타'].push(modelObj);
-                });
-
-                // Re-render Select
                 modelSelect.innerHTML = '';
-
-                for (const [cat, items] of Object.entries(categories)) {
-                    if (items.length === 0) continue;
-                    const group = document.createElement('optgroup');
-                    group.label = cat;
-
-                    // Sort: Non-deprecated first, then by name
-                    items.sort((a, b) => {
-                        if (a.isDeprecated !== b.isDeprecated) return a.isDeprecated - b.isDeprecated;
-                        return a.id.localeCompare(b.id);
-                    });
-
-                    items.forEach(item => {
-                        const opt = document.createElement('option');
-                        opt.value = item.id;
-                        opt.textContent = item.label;
-                        if (item.isDeprecated) opt.style.color = '#999';
-                        group.appendChild(opt);
-                    });
-                    modelSelect.appendChild(group);
+                for (const m of models) {
+                    modelSelect.add(new Option((m.displayName || m.id).replace(/^Gemini /, '').replace(/ Latest$/, ' 최신'), m.id));
                 }
 
-                // Restore or Set default
-                if (originalValue && modelSelect.querySelector(`option[value="${originalValue}"]`)) {
-                    modelSelect.value = originalValue;
-                } else {
-                    // Default to first Flash model
-                    const flashGroup = modelSelect.querySelector('optgroup[label^="Flash"]');
-                    if (flashGroup && flashGroup.firstChild) {
-                        modelSelect.value = flashGroup.firstChild.value;
-                    }
-                }
+                // 고른 모델이 없어졌으면 맨 위의 기본 모델
+                if (models.some(m => m.id === originalValue)) modelSelect.value = originalValue;
 
                 localStorage.setItem('gemini_model', modelSelect.value);
                 document.getElementById('settingsMsg').textContent = '키를 확인했습니다. 모델을 고르고 질문하세요.';

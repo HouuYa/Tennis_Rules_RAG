@@ -70,7 +70,7 @@ serve(async (req) => {
       console.error("[RAG] Model not provided in request");
       return new Response(
         JSON.stringify({
-          error: "Model parameter is required. Please specify a Gemini model (e.g., 'gemini-2.5-flash')."
+          error: "Model parameter is required. Please specify a Gemini model (e.g., 'gemini-flash-lite-latest')."
         }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
@@ -141,7 +141,8 @@ serve(async (req) => {
 
     // 3. Search similar documents in Supabase
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    // 새 비밀 키(sb_secret_)를 먼저 쓰고, 없으면 예전 키를 쓴다
+    const supabaseServiceKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
     if (!supabaseUrl || !supabaseServiceKey) {
       console.error("[RAG] Supabase environment variables not set");
