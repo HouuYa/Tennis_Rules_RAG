@@ -25,7 +25,7 @@ pip install -r requirements.txt
 `.env.local.example`을 `.env.local`로 복사하고 다음 내용을 입력합니다.
 ```env
 SUPABASE_URL="자신의_supabase_url"
-SUPABASE_SERVICE_ROLE_KEY="자신의_service_role_key"
+SUPABASE_SERVICE_ROLE_KEY="sb_secret_..."   # Supabase의 Secret 키. 이름은 그대로 두고 값만 새 키로
 GEMINI_API_KEY="자신의_gemini_api_key"
 ADMIN_PASSWORD="어드민_대시보드_비밀번호"   # tennis-etl Edge Function 인증에 사용
 ```
@@ -80,7 +80,8 @@ GROUP BY source_file;
 supabase login
 supabase link --project-ref your-project-ref
 # Function에서 사용할 비밀 키 설정 (필수!)
-supabase secrets set SUPABASE_URL=your_supabase_url SUPABASE_SERVICE_ROLE_KEY=your_service_role_key ADMIN_PASSWORD=your_admin_password
+# SUPABASE_URL과 Supabase 키는 자동으로 들어갑니다
+supabase secrets set ADMIN_PASSWORD=your_admin_password
 supabase functions deploy tennis-rag-query
 supabase functions deploy tennis-etl
 ```

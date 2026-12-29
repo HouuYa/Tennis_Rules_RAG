@@ -58,7 +58,7 @@
             }
 
             const ADMIN_API_URL = 'https://ctzcgrwjsrvoxjycwtya.supabase.co/functions/v1/tennis-etl';
-            const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0emNncndqc3J2b3hqeWN3dHlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxMDAzNjAsImV4cCI6MjA4MjY3NjM2MH0.Ni2obAqCCy1ARBy2BxG8sz1Pcbh4exIZS726VsLwOS8';
+            const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_regTyvkQiW-_qT_r3U97Fw_j8pVaeO6';
 
             function getAdminKey() {
                 const sessionPw = sessionStorage.getItem('admin_pw');
@@ -86,8 +86,7 @@
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                            'apikey': SUPABASE_ANON_KEY
+                            'apikey': SUPABASE_PUBLISHABLE_KEY
                         },
                         body: JSON.stringify({ action: 'list_sources', adminKey })
                     });
@@ -146,8 +145,7 @@
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                            'apikey': SUPABASE_ANON_KEY
+                            'apikey': SUPABASE_PUBLISHABLE_KEY
                         },
                         body: JSON.stringify({ action: 'delete_source', fileName, adminKey })
                     });
